@@ -16,7 +16,7 @@ from torchcodec.decoders import VideoDecoder
 from tqdm import tqdm
 
 if __name__ == "__main__":
-    dataset_root = "/data_16T/lerobot_openx/bc_z_lerobot"
+    dataset_root = "/data_16T/lerobot_openx/simpler_bridge_v4"
     data_dir = os.path.join(dataset_root, "data")
     
     print("Scanning dataset...")
@@ -39,7 +39,14 @@ if __name__ == "__main__":
         
         for batch in dataset.to_batches(batch_size=1):
             data_dict = batch.to_pydict()
-            print(data_dict.keys())
-            print(data_dict['task_index'])
-            break
-        break
+            # print(data_dict.keys())
+            # print(data_dict['task_index'])
+            quat_dims = range(6, 10)
+            quat_length = 0
+            for idx in quat_dims:
+                quat_length += data_dict['observation.state'][0][idx]*data_dict['observation.state'][0][idx]
+            if np.abs(quat_length - 1) > 1e-3:
+                print("Quat length is not 1")
+                print(data_dict['observation.state'][0][idx])
+                print(quat_length)
+                break

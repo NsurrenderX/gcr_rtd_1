@@ -224,6 +224,7 @@ def process_single_episode(episode_id, rot_fmt, episode_info, tasks_map, source_
             matrices = rot.as_matrix()
             quats = rot.as_quat()
             orthos = matrix_to_ortho6d(matrices)
+            gripper = raw_state[:, 7:8].astype(np.float32)
         elif rot_fmt == "quat":
             quats = raw_state[:, 3:7].astype(np.float32)
             rot = R.from_quat(quats)
@@ -231,7 +232,15 @@ def process_single_episode(episode_id, rot_fmt, episode_info, tasks_map, source_
             orthos = matrix_to_ortho6d(matrices)
             rpy = rot.as_euler('xyz', degrees=False)
             rpy = normalize_angle(rpy)
-        gripper = raw_state[:, 7:8].astype(np.float32)
+            gripper = raw_state[:, 7:8].astype(np.float32)
+        elif rot_fmt == "full":
+            quats = raw_state[:, 6:10].astype(np.float32)
+            gripper = raw_state[:, 16:17].astype(np.float32)
+            rot = R.from_quat(quats)
+            matrices = rot.as_matrix()
+            orthos = matrix_to_ortho6d(matrices)
+            rpy = rot.as_euler('xyz', degrees=False)
+            rpy = normalize_angle(rpy)
 
         state_data = {
             "eef_trans": xyz,
@@ -292,9 +301,9 @@ def process_single_episode(episode_id, rot_fmt, episode_info, tasks_map, source_
         return None
 
 if __name__ == "__main__":
-    SOURCE_ID = "kuka"
+    SOURCE_ID = "simpler"
     LANGUAGE_KEY = "task"
-    ORIGINAL_ROTATION = "quat"
+    ORIGINAL_ROTATION = "full"
     stats_calculators = {} 
     current_shard_idx = 0
     actual_root = os.path.join(OUTPUT_ROOT, SOURCE_ID)
@@ -303,7 +312,7 @@ if __name__ == "__main__":
     
 
     # 读取单个 Parquet 文件
-    dataset_root = "/data_16T/lerobot_openx/kuka_lerobot"
+    dataset_root = "/data_16T/lerobot_openx/simpler_bridge_v4"
     data_dir = os.path.join(dataset_root, "data")
     video_dir = os.path.join(dataset_root, "videos")
 

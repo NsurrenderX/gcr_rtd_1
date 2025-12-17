@@ -601,7 +601,7 @@ def custom_collate_fn(batch):
     }
     
 if __name__ == "__main__":
-    dataset = RobotTrajectoryDataset(data_root="/data_16T/rtd_dataset/bc_z/",
+    dataset = RobotTrajectoryDataset(data_root="/data_16T/rtd_dataset/simpler/",
                                      cache_size_mb=1024,
                                      state_format="debug")
     
@@ -611,7 +611,7 @@ if __name__ == "__main__":
     quat_diff_max = 0
     euler_diff_max = 0
     time_start = time.perf_counter()
-    for i in tqdm(range(1000)):
+    for i in tqdm(range(10)):
         try:
             sample = next(data_iter)
         except StopIteration:
@@ -656,4 +656,5 @@ if __name__ == "__main__":
     print(f"Max Quat Diff: {quat_diff_max}")
     print(f"Max Euler Diff: {euler_diff_max}")
     
-    print(f"Average Time: {((time_end - time_start) / 1000) * 1000} ms")
+    print(f"Average Time: {((time_end - time_start) / 10) * 1000} ms")
+    print(f"sample video shape: {sample['pixel_values'].shape}")
